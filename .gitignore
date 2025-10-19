@@ -1,0 +1,5 @@
+# 不要なファイルを除外
+script-original.js
+.DS_Store
+*.log
+node_modules/

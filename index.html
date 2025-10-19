@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>副業撤退判断スコアリング</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💼 副業撤退判断スコアリング</h1>
+            <p class="subtitle">今やっている副業を続けるべきか、客観的に判断しましょう</p>
+        </header>
+
+        <main>
+            <!-- 副業管理タブ -->
+            <section class="side-hustle-management">
+                <div class="tabs-container">
+                    <div class="tabs" id="sideHustleTabs">
+                        <button class="tab active" data-hustle="0">副業 1</button>
+                        <button class="add-tab-btn" onclick="addNewSideHustle()">+ 副業を追加</button>
+                    </div>
+                    <div class="tab-actions">
+                        <button class="btn-icon" onclick="showComparisonView()" title="副業を比較">📊 比較</button>
+                        <button class="btn-icon" onclick="showHistoryView()" title="履歴を表示">📅 履歴</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 評価フォーム -->
+            <section class="evaluation-section">
+                <h2>📊 評価フォーム</h2>
+                <p class="instruction">各項目を10点満点で評価してください（0〜10点）</p>
+
+                <form id="evaluationForm">
+                    <!-- 副業基本情報 -->
+                    <div class="basic-info-section">
+                        <h3>📝 副業の基本情報</h3>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label for="hustleName">副業名</label>
+                                <input type="text" id="hustleName" placeholder="例：プログラミング受託" required>
+                            </div>
+                            <div class="info-item">
+                                <label for="monthlyRevenue">月間収入（円）</label>
+                                <input type="number" id="monthlyRevenue" placeholder="100000" min="0" step="1000">
+                            </div>
+                            <div class="info-item">
+                                <label for="monthlyExpense">月間経費（円）</label>
+                                <input type="number" id="monthlyExpense" placeholder="20000" min="0" step="1000">
+                            </div>
+                            <div class="info-item">
+                                <label for="monthlyHours">月間作業時間（時間）</label>
+                                <input type="number" id="monthlyHours" placeholder="40" min="0" step="1">
+                            </div>
+                            <div class="info-item">
+                                <label for="mainJobHourlyRate">本業の時給（円）<span class="optional">※比較用</span></label>
+                                <input type="number" id="mainJobHourlyRate" placeholder="2000" min="0" step="100">
+                            </div>
+                        </div>
+
+                        <!-- ROI計算結果 -->
+                        <div class="roi-display" id="roiDisplay" style="display: none;">
+                            <h4>💰 収益分析</h4>
+                            <div class="roi-grid">
+                                <div class="roi-item">
+                                    <span class="roi-label">実質利益</span>
+                                    <span class="roi-value" id="netProfit">¥0</span>
+                                </div>
+                                <div class="roi-item">
+                                    <span class="roi-label">時給換算</span>
+                                    <span class="roi-value" id="hourlyWage">¥0</span>
+                                </div>
+                                <div class="roi-item">
+                                    <span class="roi-label">本業との比較</span>
+                                    <span class="roi-value" id="wageComparison">-</span>
+                                </div>
+                                <div class="roi-item">
+                                    <span class="roi-label">年間換算収益</span>
+                                    <span class="roi-value" id="annualRevenue">¥0</span>
+                                </div>
+                                <div class="roi-item">
+                                    <span class="roi-label">ROI</span>
+                                    <span class="roi-value" id="roiPercentage">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="section-divider">
+                    <div class="question-group">
+                        <div class="question-item">
+                            <label for="profitability">
+                                <span class="label-text">1. 収益性</span>
+                                <span class="label-desc">現在の月収はどのくらいですか？</span>
+                            </label>
+                            <div class="input-group">
+                                <input type="range" id="profitability" name="profitability" min="0" max="10" value="5" step="1">
+                                <span class="value-display" id="profitability-value">5</span>
+                            </div>
+                        </div>
+
+                        <div class="question-item">
+                            <label for="growth">
+                                <span class="label-text">2. 成長性</span>
+                                <span class="label-desc">今後、収益が伸びる見込みはありますか？</span>
+                            </label>
+                            <div class="input-group">
+                                <input type="range" id="growth" name="growth" min="0" max="10" value="5" step="1">
+                                <span class="value-display" id="growth-value">5</span>
+                            </div>
+                        </div>
+
+                        <div class="question-item">
+                            <label for="motivation">
+                                <span class="label-text">3. やりがい</span>
+                                <span class="label-desc">この副業に情熱や楽しさを感じますか？</span>
+                            </label>
+                            <div class="input-group">
+                                <input type="range" id="motivation" name="motivation" min="0" max="10" value="5" step="1">
+                                <span class="value-display" id="motivation-value">5</span>
+                            </div>
+                        </div>
+
+                        <div class="question-item">
+                            <label for="timeEfficiency">
+                                <span class="label-text">4. 時間効率</span>
+                                <span class="label-desc">投入時間に対するリターンは適切ですか？</span>
+                            </label>
+                            <div class="input-group">
+                                <input type="range" id="timeEfficiency" name="timeEfficiency" min="0" max="10" value="5" step="1">
+                                <span class="value-display" id="timeEfficiency-value">5</span>
+                            </div>
+                        </div>
+
+                        <div class="question-item">
+                            <label for="skillDevelopment">
+                                <span class="label-text">5. スキル向上</span>
+                                <span class="label-desc">将来に役立つスキルが身につきますか？</span>
+                            </label>
+                            <div class="input-group">
+                                <input type="range" id="skillDevelopment" name="skillDevelopment" min="0" max="10" value="5" step="1">
+                                <span class="value-display" id="skillDevelopment-value">5</span>
+                            </div>
+                        </div>
+
+                        <div class="question-item">
+                            <label for="marketDemand">
+                                <span class="label-text">6. 市場需要</span>
+                                <span class="label-desc">顧客やニーズは安定していますか？</span>
+                            </label>
+                            <div class="input-group">
+                                <input type="range" id="marketDemand" name="marketDemand" min="0" max="10" value="5" step="1">
+                                <span class="value-display" id="marketDemand-value">5</span>
+                            </div>
+                        </div>
+
+                        <div class="question-item">
+                            <label for="competition">
+                                <span class="label-text">7. 競争環境</span>
+                                <span class="label-desc">競合に対して優位性はありますか？</span>
+                            </label>
+                            <div class="input-group">
+                                <input type="range" id="competition" name="competition" min="0" max="10" value="5" step="1">
+                                <span class="value-display" id="competition-value">5</span>
+                            </div>
+                        </div>
+
+                        <div class="question-item">
+                            <label for="workLifeBalance">
+                                <span class="label-text">8. ワークライフバランス</span>
+                                <span class="label-desc">本業や私生活とのバランスは取れていますか？</span>
+                            </label>
+                            <div class="input-group">
+                                <input type="range" id="workLifeBalance" name="workLifeBalance" min="0" max="10" value="5" step="1">
+                                <span class="value-display" id="workLifeBalance-value">5</span>
+                            </div>
+                        </div>
+
+                        <div class="question-item">
+                            <label for="scalability">
+                                <span class="label-text">9. 拡張性</span>
+                                <span class="label-desc">規模を拡大できる可能性はありますか？</span>
+                            </label>
+                            <div class="input-group">
+                                <input type="range" id="scalability" name="scalability" min="0" max="10" value="5" step="1">
+                                <span class="value-display" id="scalability-value">5</span>
+                            </div>
+                        </div>
+
+                        <div class="question-item">
+                            <label for="sustainability">
+                                <span class="label-text">10. 持続可能性</span>
+                                <span class="label-desc">長期的に継続できる見込みはありますか？</span>
+                            </label>
+                            <div class="input-group">
+                                <input type="range" id="sustainability" name="sustainability" min="0" max="10" value="5" step="1">
+                                <span class="value-display" id="sustainability-value">5</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn">判定する</button>
+                </form>
+            </section>
+
+            <!-- 結果表示エリア -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <h2>📈 診断結果</h2>
+
+                <!-- 総合スコア -->
+                <div class="score-display">
+                    <div class="score-number" id="totalScore">0</div>
+                    <div class="score-label">/ 100点</div>
+                </div>
+
+                <!-- 判定結果 -->
+                <div class="judgment-card" id="judgmentCard">
+                    <div class="judgment-icon" id="judgmentIcon"></div>
+                    <h3 class="judgment-title" id="judgmentTitle"></h3>
+                    <p class="judgment-message" id="judgmentMessage"></p>
+                </div>
+
+                <!-- 詳細分析 -->
+                <div class="analysis-section">
+                    <h3>🔍 詳細分析</h3>
+                    <div class="chart-container">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                    <div class="score-breakdown" id="scoreBreakdown"></div>
+                </div>
+
+                <!-- 強み・弱み -->
+                <div class="insights-section">
+                    <div class="insights-card strengths">
+                        <h4>💪 強み</h4>
+                        <ul id="strengthsList"></ul>
+                    </div>
+                    <div class="insights-card weaknesses">
+                        <h4>⚠️ 改善が必要な点</h4>
+                        <ul id="weaknessesList"></ul>
+                    </div>
+                </div>
+
+                <!-- 次の一手 -->
+                <div class="recommendations-section">
+                    <h3>🎯 次の一手</h3>
+                    <div id="recommendationsList"></div>
+                </div>
+
+                <!-- アクションボタン -->
+                <div class="action-buttons">
+                    <button class="btn-secondary" onclick="saveToHistory()">💾 履歴に保存</button>
+                    <button class="btn-secondary" onclick="window.print()">📄 結果を印刷</button>
+                    <button class="btn-primary" onclick="resetForm()">🔄 再診断する</button>
+                </div>
+            </section>
+
+            <!-- 履歴表示セクション -->
+            <section class="history-section" id="historySection" style="display: none;">
+                <div class="section-header">
+                    <h2>📅 診断履歴</h2>
+                    <button class="btn-close" onclick="hideHistoryView()">✕ 閉じる</button>
+                </div>
+
+                <div class="history-filter">
+                    <label for="historyHustleFilter">副業で絞り込み:</label>
+                    <select id="historyHustleFilter" onchange="filterHistory()">
+                        <option value="all">すべて</option>
+                    </select>
+                </div>
+
+                <!-- 時系列グラフ -->
+                <div class="chart-container">
+                    <h3>📈 スコアの推移</h3>
+                    <canvas id="timelineChart"></canvas>
+                </div>
+
+                <!-- 履歴一覧 -->
+                <div class="history-list">
+                    <h3>📋 診断履歴一覧</h3>
+                    <div id="historyItems"></div>
+                </div>
+            </section>
+
+            <!-- 副業比較セクション -->
+            <section class="comparison-section" id="comparisonSection" style="display: none;">
+                <div class="section-header">
+                    <h2>📊 副業比較</h2>
+                    <button class="btn-close" onclick="hideComparisonView()">✕ 閉じる</button>
+                </div>
+
+                <div class="comparison-selector">
+                    <div>
+                        <label for="compareHustle1">副業A:</label>
+                        <select id="compareHustle1" onchange="updateComparison()">
+                            <option value="">選択してください</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="compareHustle2">副業B:</label>
+                        <select id="compareHustle2" onchange="updateComparison()">
+                            <option value="">選択してください</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 比較チャート -->
+                <div class="comparison-charts">
+                    <div class="chart-container">
+                        <h3>🎯 総合比較</h3>
+                        <canvas id="comparisonRadarChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>📊 スコア比較</h3>
+                        <canvas id="comparisonBarChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- 比較テーブル -->
+                <div class="comparison-table-container">
+                    <h3>📋 詳細比較</h3>
+                    <div id="comparisonTable"></div>
+                </div>
+
+                <!-- 推奨事項 -->
+                <div class="comparison-recommendation" id="comparisonRecommendation"></div>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; 2025 副業撤退判断スコアリング | 価格: 780円</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
